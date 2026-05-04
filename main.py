@@ -1,4 +1,5 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, status, Response
+from fastapi.responses import JSONResponse
 from schema import Course
 import psycopg2
 from psycopg2.extras import RealDictCursor
@@ -56,11 +57,55 @@ def create_post(post: Course):
     }
 
 
-@app.get("/items/{item_id}")
-def item(item_id: int, q: str | None = None):
+@app.get("/items/{id}")
+def get_single_course(id: int):
+    cursor.execute(""" SELECT * FROM course WHERE id = %s """, (str(id),))
+    item= cursor.fetchone()
+    if not item:
+        raise HTTPException(
+            status_code= status.HTTP_404_NOT_FOUND,
+            detail = f"Course with id {id} was not found!" 
+        )
     return {
-        "Items" : item_id,
-        "q": q
+        "Course Item" : item
+    }
+
+@app.delete("/items/{id}")
+def delete_course(id: int):
+    cursor.execute("""
+    DELETE FROM course WHERE id=%s returning *
+ """, ((str(id),)))
+    deleted_course= cursor.fetchone()
+    conn.commit()
+
+    if delete_course == None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail = f"Course with id {id} was not found!"
+            )
+    # return Response(status_code=status.HTTP_404_NOT_FOUND)
+    return JSONResponse(status_code= status.HTTP_404_NOT_FOUND, content={
+        "message": f"course with id: {id} deleted sucessfully!"
+    })
+
+
+@app.put("/items/{id}")
+def update_course(id: int, course: Course):
+    cursor.execute("""UPDATE course SET
+                   name=%s, instructor=%s, duration=%s, website=%s WHERE id= %s RETURNING *
+                   """,
+                   (course.name, course.instructor, course.duration, str(course.website), str(id))
+                   )
+    update_course= cursor.fetchone()
+    conn.commit()
+
+    if update_course == None:
+        raise HTTPException(
+            status_code= status.HTTP_404_NOT_FOUND,
+            detail = f"Course with id {id} was not found!"
+        )
+    return {
+        "updated course": update_course
     }
 
 @app.post("/course")
