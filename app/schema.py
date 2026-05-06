@@ -5,3 +5,10 @@ class Course(BaseModel):
     instructor: str
     duration: float
     website: HttpUrl
+
+
+class CourseResponse(Course):
+    id: int
+
+    class Config:
+        orm_model= True
