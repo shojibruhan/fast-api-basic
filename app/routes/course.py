@@ -1,6 +1,6 @@
 from fastapi import  HTTPException, status,  Depends, APIRouter
 from fastapi.responses import JSONResponse
-
+from ..oauth2 import current_user
 from .. import models
 from sqlalchemy.orm import Session
 from ..database import get_db, engine
@@ -34,7 +34,7 @@ router= APIRouter(
 
 
 @router.post("/", response_model=CourseResponse)
-def course_course(course: Course, db: Session = Depends(get_db)):
+def course_course(course: Course, db: Session = Depends(get_db),  get_current_user:models.User = Depends(current_user)):
     # new_course= models.Course(
     #     name= course.name,
     #     instructor= course.instructor,
@@ -61,8 +61,8 @@ def course_course(course: Course, db: Session = Depends(get_db)):
 #     }
 
 # @router.get("/courses")
-@router.get("/", response_model=List[CourseResponse])
-def get_all_courses(db: Session= Depends(get_db)):
+@router.get("/", response_model=List[CourseResponse] )
+def get_all_courses(db: Session= Depends(get_db), current_user:models.User= Depends(current_user)):
     courses= db.query(models.Course).all()
 
     return courses

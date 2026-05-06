@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from .routes import course, users
+from .routes import course, users, auth
 
 # from .database import get_db, engine
 
@@ -8,8 +8,9 @@ from .routes import course, users
 
 app= FastAPI()
 
-app.include_router(course.router)
+app.include_router(auth.router)
 app.include_router(users.router)
+app.include_router(course.router)
 
 # models.Base.metadata.create_all(bind= engine)
 

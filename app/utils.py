@@ -4,3 +4,7 @@ password_hash= PasswordHash.recommended()
 
 def hash_password(password: str):
     return password_hash.hash(password)
+
+
+def varify_password(password,  hashed_password):
+    return password_hash.verify(password, hashed_password)

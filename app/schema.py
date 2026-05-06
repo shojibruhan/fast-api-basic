@@ -1,5 +1,6 @@
 from pydantic import BaseModel, HttpUrl, EmailStr
 from datetime import datetime
+from typing import Optional
 
 class Course(BaseModel):
     name: str
@@ -27,3 +28,15 @@ class UserResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+class UserLogIn(BaseModel):
+    email: EmailStr
+    password: str
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str
+
+class TokenData(BaseModel):
+    id: Optional[int] = None
