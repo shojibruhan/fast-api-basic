@@ -3,11 +3,12 @@ from fastapi.responses import JSONResponse
 import psycopg2
 from psycopg2.extras import RealDictCursor
 import time
-from . import models, schema
+from . import models
 from sqlalchemy.orm import Session
 from .database import get_db, engine
-from .schema import Course, CourseResponse
+from .schema import Course, CourseResponse, UserModel, UserResponse
 from typing import List
+from .utils import hash_password
 
 
 
@@ -202,6 +203,33 @@ def delete_course(id: int, db: Session= Depends(get_db)):
         }
     )
 
+
+
+                            # CREATE User
+
+@app.post("/users", status_code=status.HTTP_201_CREATED, response_model= UserResponse)
+def create_user(user: UserModel, db: Session= Depends(get_db)):
+    if db.query(models.User).filter(models.User.email == user.email).first():
+        raise HTTPException(
+            status_code= status.HTTP_400_BAD_REQUEST,
+            detail= f"Email Already Exists"
+        )
+    hashed_password= hash_password(user.password)
+    user.password= hashed_password
+    new_user= models.User(**user.model_dump())
+    db.add(new_user)
+    db.commit()
+    db.refresh(new_user)
+
+    return new_user
+
+
+
+@app.get("/users")
+def get_users(user: UserModel, db: Session=Depends(get_db)):
+    users= db.query(models.User).all()
+
+    return users
 
 @app.get("/db")
 def get_db(db: Session = Depends(get_db)):
