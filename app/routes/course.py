@@ -10,7 +10,10 @@ from ..utils import hash_password
 
 
 
-router= APIRouter()
+router= APIRouter(
+    prefix="/courses",
+    tags=['courses']
+)
 
     
 
@@ -30,7 +33,7 @@ router= APIRouter()
 #     }
 
 
-@router.post("/courses", response_model=CourseResponse)
+@router.post("/", response_model=CourseResponse)
 def course_course(course: Course, db: Session = Depends(get_db)):
     # new_course= models.Course(
     #     name= course.name,
@@ -58,7 +61,7 @@ def course_course(course: Course, db: Session = Depends(get_db)):
 #     }
 
 # @router.get("/courses")
-@router.get("/courses", response_model=List[CourseResponse])
+@router.get("/", response_model=List[CourseResponse])
 def get_all_courses(db: Session= Depends(get_db)):
     courses= db.query(models.Course).all()
 
@@ -81,7 +84,7 @@ def get_all_courses(db: Session= Depends(get_db)):
 #         "Course Item" : item
 #     }
 
-@router.get("/courses/{id}", response_model= CourseResponse)
+@router.get("/{id}", response_model= CourseResponse)
 def get_single_course(id: int, db: Session= Depends(get_db)):
     course= db.query(models.Course).filter(models.Course.id == id).first()
 
@@ -114,7 +117,7 @@ def get_single_course(id: int, db: Session= Depends(get_db)):
 #         "updated course": update_course
 #     }
 
-@router.put("/courses/{id}", response_model= CourseResponse)
+@router.put("/{id}", response_model= CourseResponse)
 def update_course(id: int, updated_course: Course, db: Session= Depends(get_db)):
     course_query= db.query(models.Course).filter(models.Course.id == id)
     course= course_query.first()
@@ -153,7 +156,7 @@ def update_course(id: int, updated_course: Course, db: Session= Depends(get_db))
 #         "message": f"course with id: {id} deleted sucessfully!"
 #     })
 
-@router.delete("/courses/{id}")
+@router.delete("/{id}")
 def delete_course(id: int, db: Session= Depends(get_db)):
     course_query= db.query(models.Course).filter(models.Course.id == id)
     course= course_query.first()

@@ -5,9 +5,12 @@ from ..utils import hash_password
 from ..schema import UserModel, UserResponse
 from ..database import get_db, engine
 
-router= APIRouter()
+router= APIRouter(
+    prefix= "/users",
+    tags= ['users']
+)
 
-@router.post("/users", status_code=status.HTTP_201_CREATED, response_model= UserResponse)
+@router.post("/", status_code=status.HTTP_201_CREATED, response_model= UserResponse)
 def create_user(user: UserModel, db: Session= Depends(get_db)):
     if db.query(models.User).filter(models.User.email == user.email).first():
         raise HTTPException(
@@ -25,7 +28,7 @@ def create_user(user: UserModel, db: Session= Depends(get_db)):
 
 
 
-@router.get("/users")
+@router.get("/")
 def get_users(user: UserModel, db: Session=Depends(get_db)):
     users= db.query(models.User).all()
 
