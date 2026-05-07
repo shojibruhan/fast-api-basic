@@ -34,14 +34,14 @@ router= APIRouter(
 
 
 @router.post("/", response_model=CourseResponse)
-def course_course(course: Course, db: Session = Depends(get_db),  get_current_user:models.User = Depends(current_user)):
+def course_course(course: Course, db: Session = Depends(get_db),  current_user:models.User = Depends(current_user)):
     # new_course= models.Course(
     #     name= course.name,
     #     instructor= course.instructor,
     #     duration= course.duration,
     #     website= str(course.website)
     # )
-    new_course= models.Course(**course.model_dump())
+    new_course= models.Course(**course.model_dump(), creator_id= current_user.id)
     new_course.website= str(course.website)
     db.add(new_course)
     db.commit()
@@ -61,9 +61,15 @@ def course_course(course: Course, db: Session = Depends(get_db),  get_current_us
 #     }
 
 # @router.get("/courses")
-@router.get("/", response_model=List[CourseResponse] )
+@router.get("/", response_model=List[CourseResponse])
 def get_all_courses(db: Session= Depends(get_db), current_user:models.User= Depends(current_user)):
     courses= db.query(models.Course).all()
+
+    return courses
+
+@router.get("/me", response_model= List[CourseResponse])
+def get_my_courses(db: Session= Depends(get_db), current_user: models.User= Depends(current_user)):
+    courses= db.query(models.Course).filter(models.Course.creator_id == current_user.id).all()
 
     return courses
 

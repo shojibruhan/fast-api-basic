@@ -29,7 +29,7 @@ def create_user(user: UserModel, db: Session= Depends(get_db)):
 
 
 @router.get("/")
-def get_users(user: UserModel, db: Session=Depends(get_db)):
+def get_users(db: Session=Depends(get_db)):
     users= db.query(models.User).all()
 
     return users

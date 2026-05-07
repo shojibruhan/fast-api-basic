@@ -11,6 +11,7 @@ class Course(BaseModel):
 
 class CourseResponse(Course):
     id: int
+    creator_id: int
 
     class Config:
         orm_model= True

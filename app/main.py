@@ -1,7 +1,10 @@
 from fastapi import FastAPI
 from .routes import course, users, auth
+from .database import engine
+from . import models
 
-# from .database import get_db, engine
+
+models.Base.metadata.create_all(bind= engine)
 
 
 
